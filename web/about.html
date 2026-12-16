@@ -254,7 +254,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   document.querySelectorAll('[data-i]').forEach(e => e.insertAdjacentHTML('afterbegin', `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${P[e.dataset.i]}</svg>`));
 
   // Download links: files are hosted on GitHub Releases (always the newest version).
-  const DOWNLOADS = (window.ORBIT_CONFIG && window.ORBIT_CONFIG.downloadBase) || 'https://github.com/OWNER/REPO/releases/latest/download';
+  const DOWNLOADS = (window.ORBIT_CONFIG && window.ORBIT_CONFIG.downloadBase) || 'https://github.com/Shivanshhe/cross-platform-file-sharing-app/releases/latest/download';
   const ready = !DOWNLOADS.includes('OWNER/REPO');
   document.querySelectorAll('[data-file]').forEach(a => {
     if (ready) { a.href = `${DOWNLOADS}/${a.dataset.file}`; a.setAttribute('download', ''); }
