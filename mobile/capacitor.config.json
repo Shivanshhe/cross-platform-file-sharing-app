@@ -1,0 +1,8 @@
+{
+  "appId": "app.orbitshare.mobile",
+  "appName": "Orbit Share",
+  "webDir": "www",
+  "server": { "androidScheme": "http", "cleartext": true },
+  "android": { "allowMixedContent": true },
+  "ios": { "contentInset": "never", "backgroundColor": "#0b0920" }
+}

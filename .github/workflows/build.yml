@@ -1,0 +1,86 @@
+name: Build all apps
+on:
+  push: { tags: ['v*'] }
+  workflow_dispatch:
+
+jobs:
+  desktop:
+    strategy:
+      matrix:
+        include:
+          - { os: windows-latest, cmd: dist:win }
+          - { os: macos-latest,   cmd: dist:mac }
+          - { os: ubuntu-latest,  cmd: dist:linux }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci || npm install
+        working-directory: desktop
+      - run: npm run ${{ matrix.cmd }}
+        working-directory: desktop
+        env: { CSC_IDENTITY_AUTO_DISCOVERY: 'false' }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-${{ matrix.os }}
+          path: |
+            desktop/dist/*.exe
+            desktop/dist/*.dmg
+            desktop/dist/*mac-*.zip
+            desktop/dist/*.AppImage
+
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - run: npm ci || npm install
+        working-directory: mobile
+      - run: npm run sync-web && npx cap sync android
+        working-directory: mobile
+      - run: chmod +x gradlew && ./gradlew assembleDebug
+        working-directory: mobile/android
+      - uses: actions/upload-artifact@v4
+        with: { name: android-apk, path: mobile/android/app/build/outputs/apk/debug/*.apk }
+
+  ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: ./setup-ios.sh
+        working-directory: mobile
+      # Unsigned build to prove it compiles. To install on a real iPhone, open in Xcode and sign with your Apple ID.
+      - run: xcodebuild -project App.xcodeproj -scheme App -configuration Release -sdk iphoneos CODE_SIGNING_ALLOWED=NO -derivedDataPath build build
+        working-directory: mobile/ios/App
+      - run: mkdir Payload && cp -r ios/App/build/Build/Products/Release-iphoneos/App.app Payload/ && zip -r OrbitShare-unsigned.ipa Payload
+        working-directory: mobile
+      - uses: actions/upload-artifact@v4
+        with: { name: ios-unsigned, path: mobile/OrbitShare-unsigned.ipa }
+
+  # On a version tag (v1.0.1 …) publish everything to GitHub Releases, so the website's download buttons work.
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [desktop, android]
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: out }
+      - name: Give files stable names
+        run: |
+          mkdir rel
+          cp out/desktop-windows-latest/*setup*.exe     rel/OrbitShare-windows-setup.exe
+          cp out/desktop-windows-latest/*portable*.exe  rel/OrbitShare-windows-portable.exe
+          cp out/desktop-macos-latest/*.dmg             rel/OrbitShare-mac.dmg
+          cp out/desktop-macos-latest/*mac-arm64.zip    rel/OrbitShare-mac-arm64.zip
+          cp out/desktop-macos-latest/*mac-x64.zip      rel/OrbitShare-mac-x64.zip
+          cp out/desktop-ubuntu-latest/*.AppImage       rel/OrbitShare-linux.AppImage
+          cp out/android-apk/*.apk                      rel/OrbitShare-android.apk
+      - uses: softprops/action-gh-release@v2
+        with: { files: rel/* }

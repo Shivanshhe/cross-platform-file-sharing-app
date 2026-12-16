@@ -1,0 +1,8 @@
+{
+  "name": "orbit-share",
+  "private": true,
+  "scripts": {
+    "start": "cd server && npm install && node hub.js",
+    "desktop": "cd desktop && npm install && npm start"
+  }
+}

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#0c0d10" media="(prefers-color-scheme: dark)" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="icon" href="icon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="icon.svg" />
+<title>Orbit Share</title>
+<link rel="stylesheet" href="style.css" />
+<script src="config.js"></script>
+</head>
+<body>
+
+<!-- Connect screen: used by the phone apps, or when the page isn't served by a hub -->
+<section id="connect" class="connect" hidden>
+  <div class="connect-box">
+    <div class="mark lg" aria-hidden="true"></div>
+    <h1>Connect Orbit Share</h1>
+    <p class="muted">Choose how you want to share.</p>
+    <button id="goOnline" class="option" hidden>
+      <span class="opt-ico" data-ic="globe"></span>
+      <span class="opt-text"><b>Online</b><small>Share with anyone, anywhere</small></span>
+      <span data-ic="chevron"></span>
+    </button>
+    <div class="option static">
+      <span class="opt-ico" data-ic="wifi"></span>
+      <span class="opt-text"><b>Computer on this Wi-Fi</b><small>Works without internet. Type the address shown on the computer.</small></span>
+    </div>
+    <form id="hubForm" class="hub-form">
+      <input id="hubInput" inputmode="url" placeholder="192.168.1.20:8765" autocomplete="off" aria-label="Computer address" />
+      <button class="btn primary" type="submit">Connect</button>
+    </form>
+    <p id="connectErr" class="err" role="alert"></p>
+  </div>
+</section>
+
+<!-- Main app -->
+<div id="app" class="app" hidden>
+  <header class="bar">
+    <a class="brand" href="./about" target="_blank" rel="noopener"><span class="mark" aria-hidden="true"></span><span>Orbit Share</span></a>
+    <span id="mode" class="mode"><i></i><span>Connecting</span></span>
+    <div class="bar-actions">
+      <button id="connectBtn" class="btn primary sm"><span data-ic="plus"></span><span class="lbl">Connect a device</span></button>
+      <button id="meBtn" class="me" aria-label="Your device settings"><span id="meIcon" class="me-ico"></span><span id="meName" class="me-name"></span></button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="stage" id="stage">
+      <div class="stage-head">
+        <h1 id="stageTitle">Looking for devices</h1>
+        <p id="stageSub" class="muted">Open Orbit Share on another device to see it here.</p>
+      </div>
+      <div class="radar" aria-hidden="true">
+        <div class="ring r1"></div><div class="ring r2"></div><div class="ring r3"></div>
+        <div class="sweep"></div><div class="wave"></div><div class="wave w2"></div>
+      </div>
+      <button class="you" id="you" aria-label="You">
+        <span class="you-ico" id="youIcon"></span>
+        <span class="you-name">You</span>
+      </button>
+      <div id="peers"></div>
+      <div id="empty" class="empty">
+        <button class="btn ghost" id="emptyConnect"><span data-ic="qr"></span>Show how to connect</button>
+      </div>
+    </section>
+
+    <aside class="activity">
+      <div class="act-head"><h2>Activity</h2><button id="clearAct" class="link" hidden>Clear</button></div>
+      <ul id="actList" class="act-list"></ul>
+      <p id="actEmpty" class="act-empty">Files and messages you send or receive will appear here.</p>
+      <label class="toggle"><input type="checkbox" id="autoAccept" /><span class="sw"></span><span>Accept files automatically</span></label>
+    </aside>
+  </main>
+  <input type="file" id="filePick" multiple hidden />
+</div>
+
+<div id="dlg" class="dlg" hidden><div class="dlg-box" id="dlgBox" role="dialog" aria-modal="true"></div></div>
+<div id="toasts" class="toasts" aria-live="polite"></div>
+<div id="drop" class="drop" hidden><div><span data-ic="upload"></span><b>Drop on a device to send</b></div></div>
+
+<script src="app.js"></script>
+</body>
+</html>

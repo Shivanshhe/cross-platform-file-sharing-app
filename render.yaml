@@ -1,0 +1,14 @@
+# One-click deploy on Render: New + > Blueprint > pick this repo.
+services:
+  - type: web
+    name: orbit-share
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/info
+    envVars:
+      - key: MODE
+        value: public
+      - key: TRUST_PROXY
+        value: "1"
+      - key: MAX_FILE_MB
+        value: "1024"
